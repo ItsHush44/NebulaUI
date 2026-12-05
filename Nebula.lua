@@ -70,9 +70,12 @@ local function textLabel(parent, text, size, color, font)
 end
 
 local function getParent()
+	-- Some executors (e.g. Potassium) return CoreGui.RobloxGui from gethui(),
+	-- which is itself a ScreenGui. A ScreenGui parented under another ScreenGui
+	-- does not render, so only reuse gethui() when it is a Folder.
 	if gethui then
 		local ok, h = pcall(gethui)
-		if ok and h then return h end
+		if ok and h and h:IsA("Folder") then return h end
 	end
 	local ok = pcall(function() return game:GetService("CoreGui"):GetChildren() end)
 	if ok then return game:GetService("CoreGui") end
