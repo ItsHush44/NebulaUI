@@ -1,6 +1,6 @@
 --[[
 	Nebula UI Library
-	Pure library — no example code.
+	Made by Hush with the use of AI
 	Returns Library table with CreateWindow, Notify, SaveConfig, LoadConfig, Unload.
 ]]
 
