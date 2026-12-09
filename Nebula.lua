@@ -1,7 +1,6 @@
 --[[
 	Nebula UI Library
-	Made by Hush with the use of AI
-	Returns Library table with CreateWindow, Notify, SaveConfig, LoadConfig, Unload.
+	Made by Hush
 ]]
 
 local Players = game:GetService("Players")
@@ -14,17 +13,17 @@ local Library = { Flags = {}, Windows = {}, _setters = {}, Theme = nil }
 
 local Theme = {
 	Background = Color3.fromRGB(14, 14, 20),
-	Topbar = Color3.fromRGB(20, 20, 28),
-	Sidebar = Color3.fromRGB(18, 18, 26),
-	Element = Color3.fromRGB(26, 26, 38),
-	ElementHover = Color3.fromRGB(36, 36, 52),
-	Outline = Color3.fromRGB(60, 60, 80),
-	Accent = Color3.fromRGB(139, 92, 246),
-	Accent2 = Color3.fromRGB(99, 102, 241),
-	Text = Color3.fromRGB(245, 245, 250),
-	SubText = Color3.fromRGB(160, 160, 180),
-	Danger = Color3.fromRGB(239, 68, 68),
-	Success = Color3.fromRGB(34, 197, 94),
+	Topbar = Color3.fromRGB(18, 18, 24),
+	Sidebar = Color3.fromRGB(16, 16, 22),
+	Element = Color3.fromRGB(22, 22, 30),
+	ElementHover = Color3.fromRGB(30, 30, 42),
+	Outline = Color3.fromRGB(50, 50, 70),
+	Accent = Color3.fromRGB(120, 90, 220),
+	Accent2 = Color3.fromRGB(90, 100, 200),
+	Text = Color3.fromRGB(235, 235, 245),
+	SubText = Color3.fromRGB(140, 140, 165),
+	Danger = Color3.fromRGB(220, 70, 70),
+	Success = Color3.fromRGB(50, 180, 90),
 }
 Library.Theme = Theme
 
@@ -101,7 +100,7 @@ local function ripple(parent, pos)
 		Position = UDim2.fromOffset(rel.X, rel.Y),
 		Size = UDim2.fromOffset(0, 0),
 		BackgroundColor3 = Theme.Accent,
-		BackgroundTransparency = 0.5,
+		BackgroundTransparency = 0.6,
 		BorderSizePixel = 0,
 		ZIndex = 10,
 		Parent = parent,
@@ -529,7 +528,7 @@ end
 
 function Container:AddColorPicker(o)
 	o = o or {}
-	local color = o.Default or Color3.fromRGB(139, 92, 246)
+	local color = o.Default or Color3.fromRGB(120, 90, 220)
 	local h, s, v = color:ToHSV()
 	local open = false
 	local f = newElement(self.Holder, 38)
@@ -654,6 +653,7 @@ function Library:CreateWindow(o)
 	end
 	window._bind = bind
 	if o.Accent then Theme.Accent = o.Accent end
+	if o.Accent2 then Theme.Accent2 = o.Accent2 end
 
 	local parent = getParent()
 	local old = parent:FindFirstChild("NebulaUI")
@@ -686,7 +686,7 @@ function Library:CreateWindow(o)
 	local bg = create("UIGradient", {
 		Color = ColorSequence.new({
 			ColorSequenceKeypoint.new(0, Theme.Background),
-			ColorSequenceKeypoint.new(0.5, Color3.fromRGB(22, 18, 40)),
+			ColorSequenceKeypoint.new(0.5, Color3.fromRGB(20, 18, 35)),
 			ColorSequenceKeypoint.new(1, Theme.Background),
 		}),
 		Rotation = 35, Parent = main,
@@ -719,7 +719,7 @@ function Library:CreateWindow(o)
 		end
 	end)
 
-	-- Topbar
+	-- Topbar with logo + title + customizable subtitle
 	local topbar = create("Frame", {
 		Size = UDim2.new(1, 0, 0, 44), BackgroundColor3 = Theme.Topbar, BackgroundTransparency = 0.2,
 		BorderSizePixel = 0, ZIndex = 2, Parent = main,
@@ -728,10 +728,26 @@ function Library:CreateWindow(o)
 		Position = UDim2.new(0, 0, 1, -1), Size = UDim2.new(1, 0, 0, 1),
 		BackgroundColor3 = Theme.Outline, BackgroundTransparency = 0.4, BorderSizePixel = 0, Parent = topbar,
 	})
+
+	-- Logo "N"
+	local logo = create("TextLabel", {
+		Size = UDim2.fromOffset(32, 32), Position = UDim2.fromOffset(12, 6),
+		BackgroundTransparency = 1, Text = "N", TextColor3 = Color3.new(1, 1, 1),
+		Font = Enum.Font.GothamBlack, TextSize = 22, TextXAlignment = Enum.TextXAlignment.Center,
+		Parent = topbar,
+	})
+	create("UIGradient", { Color = ColorSequence.new(Theme.Accent, Theme.Accent2), Parent = logo })
+
+	-- Title "Nebula"
 	local title = textLabel(topbar, o.Name or "Nebula", 18, Color3.new(1, 1, 1), Enum.Font.GothamBold)
-	title.Position = UDim2.fromOffset(18, 0)
-	title.Size = UDim2.new(0.7, 0, 1, 0)
-	create("UIGradient", { Color = ColorSequence.new(Theme.Accent, Theme.Accent2), Parent = title })
+	title.Position = UDim2.fromOffset(50, 0)
+	title.Size = UDim2.new(0, 160, 0, 26)
+
+	-- Subtitle (customizable)
+	local subtitle = textLabel(topbar, o.Subtitle or "", 12, Theme.SubText, Enum.Font.GothamMedium)
+	subtitle.Position = UDim2.fromOffset(50, 22)
+	subtitle.Size = UDim2.new(0, 280, 0, 18)
+	subtitle.TextXAlignment = Enum.TextXAlignment.Left
 
 	local function topButton(text, xOff, hoverColor)
 		local b = create("TextButton", {
@@ -790,6 +806,11 @@ function Library:CreateWindow(o)
 	function window:Toggle() setVisible(not window.Visible) end
 	function window:SetVisible(v) setVisible(v) end
 	function window:Notify(opts) Library:Notify(opts) end
+
+	-- Allow subtitle update at runtime
+	function window:SetSubtitle(text)
+		subtitle.Text = text or ""
+	end
 
 	function window:Destroy()
 		for _, c in ipairs(window._conns) do pcall(function() c:Disconnect() end) end
